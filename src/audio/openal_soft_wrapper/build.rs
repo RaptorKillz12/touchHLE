@@ -30,7 +30,20 @@ fn main() {
         let package_root = Path::new(env!("CARGO_MANIFEST_DIR"));
         let workspace_root = package_root.join("../../..");
 
-        let mut build = cmake::Config::new(workspace_root.join("vendor/openal-soft"));
+        let openal_source = workspace_root.join("vendor/openal-soft");
+        let cmake_lists = openal_source.join("CMakeLists.txt");
+        let cmake_text = std::fs::read_to_string(&cmake_lists)
+            .expect("Failed to read OpenAL CMakeLists.txt");
+        let old_standard = "set(CMAKE_CXX_STANDARD 14)";
+        if cmake_text.contains(old_standard) {
+            std::fs::write(
+                &cmake_lists,
+                cmake_text.replace(old_standard, "set(CMAKE_CXX_STANDARD 20)"),
+            )
+            .expect("Failed to enable C++20 for OpenAL");
+        }
+
+        let mut build = cmake::Config::new(&openal_source);
 
         // Prevent any out dir re-use for Android. For some reason, this causes
         // weird linker errors when cross-compiling on macOS.
