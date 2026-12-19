@@ -42,8 +42,9 @@ fn main() {
 
         build.define("LIBTYPE", "STATIC");
 
-        // OpenAL's CMake targets select the required C++ standard.
-        // Do not override it with host-specific compiler flags.
+        // OpenAL requires C++20 for its current source code.
+        build.define("CMAKE_CXX_STANDARD", "20");
+        build.define("CMAKE_CXX_STANDARD_REQUIRED", "ON");
 
         // Don't build extras, we don't need them and they can encounter issues
         // when cross-compiling.
