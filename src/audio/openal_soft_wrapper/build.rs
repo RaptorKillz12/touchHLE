@@ -40,7 +40,8 @@ fn main() {
             "enum CompatFlags : uint8_t {",
             "enum CompatFlags : unsigned char {",
         );
-        if patched_alu_text == alu_text && !alu_text.contains("enum CompatFlags : unsigned char {") {
+        if patched_alu_text == alu_text && !alu_text.contains("enum CompatFlags : unsigned char {")
+        {
             panic!("could not locate OpenAL CompatFlags declaration");
         }
         if patched_alu_text != alu_text {
