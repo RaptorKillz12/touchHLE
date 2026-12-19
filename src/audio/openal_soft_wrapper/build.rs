@@ -38,7 +38,7 @@ fn main() {
         if cmake_text.contains(old_standard) {
             std::fs::write(
                 &cmake_lists,
-                cmake_text.replace(old_standard, "set(CMAKE_CXX_STANDARD 20)"),
+                cmake_text.replace(old_standard, "set(CMAKE_CXX_STANDARD 17)"),
             )
             .expect("Failed to enable C++20 for OpenAL");
         }
@@ -55,7 +55,7 @@ fn main() {
 
         build.define("LIBTYPE", "STATIC");
 
-        // OpenAL requires C++20 for its current source code.
+        // Use C++17 to avoid conflicts with the standard library C++20 to_address.
         build.define("CMAKE_CXX_STANDARD", "20");
         build.define("CMAKE_CXX_STANDARD_REQUIRED", "ON");
 
