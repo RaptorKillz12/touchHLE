@@ -46,8 +46,7 @@ fn main() {
         // does not compile its sources with the compiler default (often C++98).
         build.define("CMAKE_CXX_STANDARD", "17");
         build.define("CMAKE_CXX_STANDARD_REQUIRED", "ON");
-        // The cmake crate does not reliably propagate CXXFLAGS to nested builds.
-        // Set the compiler flag in CMake itself so every OpenAL target receives it.
+        // Pass the C++ standard directly to CMake for all OpenAL targets.
         build.define("CMAKE_CXX_FLAGS", "-std=gnu++17");
 
         // Don't build extras, we don't need them and they can encounter issues
