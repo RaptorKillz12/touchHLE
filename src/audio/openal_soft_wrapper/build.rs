@@ -32,6 +32,25 @@ fn main() {
 
         let openal_source = workspace_root.join("vendor/openal-soft");
 
+        // The pinned OpenAL revision forces C++14 after global compiler flags.
+        // Raise its project-level standard so its final -std flag is C++17.
+        let cmake_lists = openal_source.join("CMakeLists.txt");
+        let cmake_text = std::fs::read_to_string(&cmake_lists)
+            .expect("failed to read OpenAL CMakeLists.txt");
+        let updated_cmake_text = cmake_text.replace(
+            "set(CMAKE_CXX_STANDARD 14)",
+            "set(CMAKE_CXX_STANDARD 17)",
+        );
+        if updated_cmake_text == cmake_text
+            && !cmake_text.contains("set(CMAKE_CXX_STANDARD 17)")
+        {
+            panic!("could not locate OpenAL C++ standard setting");
+        }
+        if updated_cmake_text != cmake_text {
+            std::fs::write(&cmake_lists, updated_cmake_text)
+                .expect("failed to update OpenAL C++ standard");
+        }
+
         let mut build = cmake::Config::new(&openal_source);
 
         // Prevent any out dir re-use for Android. For some reason, this causes
@@ -56,9 +75,6 @@ fn main() {
         build.define("ALSOFT_UTILS", "OFF");
         build.define("ALSOFT_NO_CONFIG_UTIL", "ON");
         build.define("ALSOFT_EXAMPLES", "OFF");
-
-        // Print the exact compiler command in CI to diagnose C++ flag ordering.
-        build.build_arg("VERBOSE=1");
 
         let openal_soft_out = build.build();
 
