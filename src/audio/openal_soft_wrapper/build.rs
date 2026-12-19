@@ -55,7 +55,7 @@ fn main() {
 
         build.define("LIBTYPE", "STATIC");
 
-        // Use C++17 to avoid conflicts with the standard library C++20 to_address.
+        // C++17 avoids an ambiguity with C++20 std::to_address.
         build.define("CMAKE_CXX_STANDARD", "20");
         build.define("CMAKE_CXX_STANDARD_REQUIRED", "ON");
 
