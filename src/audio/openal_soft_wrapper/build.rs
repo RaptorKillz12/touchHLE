@@ -35,14 +35,10 @@ fn main() {
         // Ensure the pinned OpenAL sources use a declared uint8_t type.
         for relative_path in ["alc/alu.h", "core/uhjfilter.h"] {
             let header = openal_source.join(relative_path);
-            let contents =
-                std::fs::read_to_string(&header).expect("failed to read OpenAL header");
+            let contents = std::fs::read_to_string(&header).expect("failed to read OpenAL header");
             if !contents.contains("#include <stdint.h>") {
-                let updated = contents.replacen(
-                    "#define ALU_H",
-                    "#define ALU_H\n\n#include <stdint.h>",
-                    1,
-                );
+                let updated =
+                    contents.replacen("#define ALU_H", "#define ALU_H\n\n#include <stdint.h>", 1);
                 let updated = if relative_path == "core/uhjfilter.h" {
                     contents.replacen(
                         "#define CORE_UHJFILTER_H",
