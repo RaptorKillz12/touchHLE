@@ -57,6 +57,9 @@ fn main() {
         build.define("ALSOFT_NO_CONFIG_UTIL", "ON");
         build.define("ALSOFT_EXAMPLES", "OFF");
 
+        // Print the exact compiler command in CI to diagnose C++ flag ordering.
+        build.build_arg("VERBOSE=1");
+
         let openal_soft_out = build.build();
 
         link_search(&openal_soft_out.join("lib"));
