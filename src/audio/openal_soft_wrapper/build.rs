@@ -40,7 +40,7 @@ fn main() {
                 &cmake_lists,
                 cmake_text.replace(old_standard, "set(CMAKE_CXX_STANDARD 17)"),
             )
-            .expect("Failed to enable C++20 for OpenAL");
+            .expect("Failed to set OpenAL C++ standard");
         }
 
         let mut build = cmake::Config::new(&openal_source);
@@ -54,10 +54,6 @@ fn main() {
         build.out_dir(out_dir);
 
         build.define("LIBTYPE", "STATIC");
-
-        // C++17 avoids an ambiguity with C++20 std::to_address.
-        build.define("CMAKE_CXX_STANDARD", "20");
-        build.define("CMAKE_CXX_STANDARD_REQUIRED", "ON");
 
         // Don't build extras, we don't need them and they can encounter issues
         // when cross-compiling.
