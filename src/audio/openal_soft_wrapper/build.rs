@@ -35,15 +35,11 @@ fn main() {
         // The pinned OpenAL revision forces C++14 after global compiler flags.
         // Raise its project-level standard so its final -std flag is C++17.
         let cmake_lists = openal_source.join("CMakeLists.txt");
-        let cmake_text = std::fs::read_to_string(&cmake_lists)
-            .expect("failed to read OpenAL CMakeLists.txt");
-        let updated_cmake_text = cmake_text.replace(
-            "set(CMAKE_CXX_STANDARD 14)",
-            "set(CMAKE_CXX_STANDARD 17)",
-        );
-        if updated_cmake_text == cmake_text
-            && !cmake_text.contains("set(CMAKE_CXX_STANDARD 17)")
-        {
+        let cmake_text =
+            std::fs::read_to_string(&cmake_lists).expect("failed to read OpenAL CMakeLists.txt");
+        let updated_cmake_text =
+            cmake_text.replace("set(CMAKE_CXX_STANDARD 14)", "set(CMAKE_CXX_STANDARD 17)");
+        if updated_cmake_text == cmake_text && !cmake_text.contains("set(CMAKE_CXX_STANDARD 17)") {
             panic!("could not locate OpenAL C++ standard setting");
         }
         if updated_cmake_text != cmake_text {
