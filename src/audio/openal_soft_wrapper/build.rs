@@ -32,19 +32,23 @@ fn main() {
 
         let openal_source = workspace_root.join("vendor/openal-soft");
 
-        // The pinned OpenAL revision forces C++14 after global compiler flags.
-        // Raise its project-level standard so its final -std flag is C++17.
-        let cmake_lists = openal_source.join("CMakeLists.txt");
-        let cmake_text =
-            std::fs::read_to_string(&cmake_lists).expect("failed to read OpenAL CMakeLists.txt");
-        let updated_cmake_text =
-            cmake_text.replace("set(CMAKE_CXX_STANDARD 14)", "set(CMAKE_CXX_STANDARD 17)");
-        if updated_cmake_text == cmake_text && !cmake_text.contains("set(CMAKE_CXX_STANDARD 17)") {
-            panic!("could not locate OpenAL C++ standard setting");
+        // The pinned OpenAL header uses uint8_t without including its declaration.
+        // Use the equivalent built-in unsigned byte type for this enum.
+        let alu_header = openal_source.join("alc/alu.h");
+        let alu_text =
+            std::fs::read_to_string(&alu_header).expect("failed to read OpenAL alu.h");
+        let patched_alu_text = alu_text.replace(
+            "enum CompatFlags : uint8_t {",
+            "enum CompatFlags : unsigned char {",
+        );
+        if patched_alu_text == alu_text
+            && !alu_text.contains("enum CompatFlags : unsigned char {")
+        {
+            panic!("could not locate OpenAL CompatFlags declaration");
         }
-        if updated_cmake_text != cmake_text {
-            std::fs::write(&cmake_lists, updated_cmake_text)
-                .expect("failed to update OpenAL C++ standard");
+        if patched_alu_text != alu_text {
+            std::fs::write(&alu_header, patched_alu_text)
+                .expect("failed to patch OpenAL alu.h");
         }
 
         let mut build = cmake::Config::new(&openal_source);
