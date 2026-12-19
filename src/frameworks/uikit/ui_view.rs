@@ -516,7 +516,7 @@ pub const CLASSES: ClassExports = objc_classes! {
         ..
     } = env.objc.borrow_mut(this);
 
-    let safe_index = (index.max(0) as usize).min(subvews.len());
+    let safe_index = (index.max(0) as usize).min(subviews.len());
 
     subviews.insert(safe_index, view);
 
