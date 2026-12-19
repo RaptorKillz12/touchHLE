@@ -32,8 +32,8 @@ fn main() {
 
         let openal_source = workspace_root.join("vendor/openal-soft");
 
-        // The pinned OpenAL header uses uint8_t without including its declaration.
-        // Use the equivalent built-in unsigned byte type for this enum.
+        // The pinned OpenAL header uses uint8_t without including its
+        // declaration. Use the equivalent built-in unsigned byte type.
         let alu_header = openal_source.join("alc/alu.h");
         let alu_text = std::fs::read_to_string(&alu_header).expect("failed to read OpenAL alu.h");
         let patched_alu_text = alu_text.replace(
