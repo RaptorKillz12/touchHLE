@@ -32,20 +32,42 @@ fn main() {
 
         let openal_source = workspace_root.join("vendor/openal-soft");
 
-        // The pinned OpenAL header uses uint8_t without including its
-        // declaration. Use the equivalent built-in unsigned byte type.
-        let alu_header = openal_source.join("alc/alu.h");
-        let alu_text = std::fs::read_to_string(&alu_header).expect("failed to read OpenAL alu.h");
-        let patched_alu_text = alu_text.replace(
-            "enum CompatFlags : uint8_t {",
-            "enum CompatFlags : unsigned char {",
-        );
-        if patched_alu_text == alu_text && !alu_text.contains("enum CompatFlags : unsigned char {")
-        {
-            panic!("could not locate OpenAL CompatFlags declaration");
+        // Ensure the pinned OpenAL sources use a declared uint8_t type.
+        for relative_path in ["alc/alu.h", "core/uhjfilter.h"] {
+            let header = openal_source.join(relative_path);
+            let contents =
+                std::fs::read_to_string(&header).expect("failed to read OpenAL header");
+            if !contents.contains("#include <stdint.h>") {
+                let updated = contents.replacen(
+                    "#define ALU_H",
+                    "#define ALU_H\n\n#include <stdint.h>",
+                    1,
+                );
+                let updated = if relative_path == "core/uhjfilter.h" {
+                    contents.replacen(
+                        "#define CORE_UHJFILTER_H",
+                        "#define CORE_UHJFILTER_H\n\n#include <stdint.h>",
+                        1,
+                    )
+                } else {
+                    updated
+                };
+                std::fs::write(&header, updated).expect("failed to patch OpenAL header");
+            }
         }
-        if patched_alu_text != alu_text {
-            std::fs::write(&alu_header, patched_alu_text).expect("failed to patch OpenAL alu.h");
+
+        // Override the C++ standard selected by this older OpenAL revision.
+        let cmake_lists = openal_source.join("CMakeLists.txt");
+        let cmake_text =
+            std::fs::read_to_string(&cmake_lists).expect("failed to read OpenAL CMakeLists.txt");
+        let updated_cmake_text =
+            cmake_text.replace("set(CMAKE_CXX_STANDARD 14)", "set(CMAKE_CXX_STANDARD 17)");
+        if !updated_cmake_text.contains("set(CMAKE_CXX_STANDARD 17)") {
+            panic!("could not set OpenAL C++ standard");
+        }
+        if updated_cmake_text != cmake_text {
+            std::fs::write(&cmake_lists, updated_cmake_text)
+                .expect("failed to update OpenAL CMakeLists.txt");
         }
 
         let mut build = cmake::Config::new(&openal_source);
