@@ -42,6 +42,11 @@ fn main() {
 
         build.define("LIBTYPE", "STATIC");
 
+        // OpenAL Soft uses C++11 (and newer) language features. Ensure CMake
+        // does not compile its sources with the compiler default (often C++98).
+        build.define("CMAKE_CXX_STANDARD", "17");
+        build.define("CMAKE_CXX_STANDARD_REQUIRED", "ON");
+
         // Don't build extras, we don't need them and they can encounter issues
         // when cross-compiling.
         build.define("ALSOFT_UTILS", "OFF");
