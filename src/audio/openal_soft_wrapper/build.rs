@@ -31,17 +31,7 @@ fn main() {
         let workspace_root = package_root.join("../../..");
 
         let openal_source = workspace_root.join("vendor/openal-soft");
-        let cmake_lists = openal_source.join("CMakeLists.txt");
-        let cmake_text =
-            std::fs::read_to_string(&cmake_lists).expect("Failed to read OpenAL CMakeLists.txt");
-        let old_standard = "set(CMAKE_CXX_STANDARD 14)";
-        if cmake_text.contains(old_standard) {
-            std::fs::write(
-                &cmake_lists,
-                cmake_text.replace(old_standard, "set(CMAKE_CXX_STANDARD 17)"),
-            )
-            .expect("Failed to set OpenAL C++ standard");
-        }
+        let openal_source = workspace_root.join("vendor/openal-soft");
 
         let mut build = cmake::Config::new(&openal_source);
 
@@ -54,6 +44,13 @@ fn main() {
         build.out_dir(out_dir);
 
         build.define("LIBTYPE", "STATIC");
+
+        // Explicitly select a modern C++ mode for OpenAL's compiler.
+        if os.eq_ignore_ascii_case("windows") {
+            build.cxxflag("/std:c++17");
+        } else {
+            build.cxxflag("-std=gnu++17");
+        }
 
         // Don't build extras, we don't need them and they can encounter issues
         // when cross-compiling.
