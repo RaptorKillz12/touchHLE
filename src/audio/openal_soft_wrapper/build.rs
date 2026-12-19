@@ -58,6 +58,7 @@ fn main() {
         build.out_dir(out_dir);
 
         build.define("LIBTYPE", "STATIC");
+        build.define("CMAKE_VERBOSE_MAKEFILE", "ON");
 
         // Explicitly select a modern C++ mode for OpenAL's compiler.
         if os.eq_ignore_ascii_case("windows") {
