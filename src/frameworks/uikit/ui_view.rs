@@ -516,10 +516,11 @@ pub const CLASSES: ClassExports = objc_classes! {
         ..
     } = env.objc.borrow_mut(this);
 
-    subviews.insert(index as usize, view);
+    let safe_index = (index.max(0) as usize).min(subvews.len());
 
-    assert!(index >= 0);
-    () = msg![env; this_layer insertSublayer:subview_layer atIndex:(index as u32)];
+    subviews.insert(safe_index, view);
+
+    () = msg! [env; this_layer insertSublayer:subview_layer atIndex:(safe_index as u32)];
 }
 
 - (())insertSubview:(id)view belowSubview:(id)sibling {
