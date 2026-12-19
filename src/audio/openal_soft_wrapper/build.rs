@@ -42,8 +42,8 @@ fn main() {
 
         build.define("LIBTYPE", "STATIC");
 
-        // The pinned OpenAL Soft revision selects its required C++ standard
-        // in its own CMake targets. Avoid overriding it with host-specific flags.
+        // OpenAL's CMake targets select the required C++ standard.
+        // Do not override it with host-specific compiler flags.
 
         // Don't build extras, we don't need them and they can encounter issues
         // when cross-compiling.
