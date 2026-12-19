@@ -185,6 +185,7 @@ jobs:
         # The version should match the ndkVersion defined in `android\app\build.gradle`
         ANDROID_NDK_ROOT: '/usr/local/lib/android/sdk/ndk/25.2.9519653'
         CMAKE: ${{ github.workspace }}/vendor/cmake/bin/cmake
+        CFLAGS: '-std=gnu17'
     - uses: actions/upload-artifact@v4
       with:
         name: touchHLE_Android_AArch64
