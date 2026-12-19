@@ -35,20 +35,16 @@ fn main() {
         // The pinned OpenAL header uses uint8_t without including its declaration.
         // Use the equivalent built-in unsigned byte type for this enum.
         let alu_header = openal_source.join("alc/alu.h");
-        let alu_text =
-            std::fs::read_to_string(&alu_header).expect("failed to read OpenAL alu.h");
+        let alu_text = std::fs::read_to_string(&alu_header).expect("failed to read OpenAL alu.h");
         let patched_alu_text = alu_text.replace(
             "enum CompatFlags : uint8_t {",
             "enum CompatFlags : unsigned char {",
         );
-        if patched_alu_text == alu_text
-            && !alu_text.contains("enum CompatFlags : unsigned char {")
-        {
+        if patched_alu_text == alu_text && !alu_text.contains("enum CompatFlags : unsigned char {") {
             panic!("could not locate OpenAL CompatFlags declaration");
         }
         if patched_alu_text != alu_text {
-            std::fs::write(&alu_header, patched_alu_text)
-                .expect("failed to patch OpenAL alu.h");
+            std::fs::write(&alu_header, patched_alu_text).expect("failed to patch OpenAL alu.h");
         }
 
         let mut build = cmake::Config::new(&openal_source);
