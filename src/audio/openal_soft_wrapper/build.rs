@@ -31,7 +31,6 @@ fn main() {
         let workspace_root = package_root.join("../../..");
 
         let openal_source = workspace_root.join("vendor/openal-soft");
-        let openal_source = workspace_root.join("vendor/openal-soft");
 
         let mut build = cmake::Config::new(&openal_source);
 
