@@ -32,8 +32,8 @@ fn main() {
 
         let openal_source = workspace_root.join("vendor/openal-soft");
         let cmake_lists = openal_source.join("CMakeLists.txt");
-        let cmake_text = std::fs::read_to_string(&cmake_lists)
-            .expect("Failed to read OpenAL CMakeLists.txt");
+        let cmake_text =
+            std::fs::read_to_string(&cmake_lists).expect("Failed to read OpenAL CMakeLists.txt");
         let old_standard = "set(CMAKE_CXX_STANDARD 14)";
         if cmake_text.contains(old_standard) {
             std::fs::write(
